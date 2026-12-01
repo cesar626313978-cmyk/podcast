@@ -120,7 +120,8 @@ export default function App() {
   // Register Service Worker for PWA
   useEffect(() => {
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('/sw.js').catch(() => {
+      const swUrl = `${import.meta.env.BASE_URL}sw.js`;
+      navigator.serviceWorker.register(swUrl).catch(() => {
         // Ignore service worker registration errors in restricted iframes
       });
     }
@@ -836,7 +837,8 @@ export default function App() {
           <div className="flex items-center justify-between gap-3 md:gap-6">
             {/* Left Zone: Hard Navigation Return to AudioCar Hub + Brand Identity */}
             <div className="flex items-center gap-3 shrink-0">
-              <button
+              <a
+                href="/"
                 onClick={() => {
                   if (audioRef.current) {
                     audioRef.current.pause();
@@ -849,7 +851,7 @@ export default function App() {
               >
                 <ArrowLeft size={18} className="text-[#0066CC] dark:text-[#4DA8FF]" />
                 <span>Hub</span>
-              </button>
+              </a>
 
               <div className="flex items-center gap-2.5">
                 <div className="w-10 h-10 md:w-11 md:h-11 rounded-2xl bg-[#0066CC]/15 dark:bg-[#4DA8FF]/15 border border-[#0066CC]/30 dark:border-[#4DA8FF]/30 flex items-center justify-center text-[#0066CC] dark:text-[#4DA8FF] shrink-0">

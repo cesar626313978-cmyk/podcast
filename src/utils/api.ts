@@ -16,12 +16,15 @@ export async function fetchPodcastFeed(
   subMeta?: Partial<PodcastSubscription>
 ): Promise<RSSFetchResult> {
   const encoded = encodeURIComponent(feedUrl.trim());
-  const isUnderPodcastsSubpath =
-    typeof window !== 'undefined' && window.location.pathname.startsWith('/podcasts');
+  const baseUrl = import.meta.env.BASE_URL || '/podcasts/';
+  const normalizedBase = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
 
-  const endpoints = isUnderPodcastsSubpath
-    ? [`/podcasts/api/rss?url=${encoded}`, `/api/rss?url=${encoded}`]
-    : [`/api/rss?url=${encoded}`, `/podcasts/api/rss?url=${encoded}`];
+  const primaryEndpoint = `${normalizedBase}api/rss?url=${encoded}`;
+  const fallbackEndpoint = `/api/rss?url=${encoded}`;
+  const endpoints =
+    primaryEndpoint === fallbackEndpoint
+      ? [primaryEndpoint]
+      : [primaryEndpoint, fallbackEndpoint];
 
   let lastError = 'No se pudo cargar el feed RSS';
 
@@ -90,7 +93,11 @@ export async function searchITunesPodcasts(query: string): Promise<ITunesPodcast
     // Fallback to server proxy below
   }
 
-  const fallbackRes = await fetch(`/api/itunes?limit=15&term=${encodeURIComponent(cleanQuery)}`);
+  const baseUrl = import.meta.env.BASE_URL || '/podcasts/';
+  const normalizedBase = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
+  const fallbackRes = await fetch(
+    `${normalizedBase}api/itunes?limit=15&term=${encodeURIComponent(cleanQuery)}`
+  );
   if (!fallbackRes.ok) {
     throw new Error('Error al buscar en iTunes Search API');
   }
