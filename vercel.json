@@ -1,0 +1,24 @@
+{
+  "rewrites": [
+    {
+      "source": "/podcasts/api/rss",
+      "destination": "/api/rss"
+    },
+    {
+      "source": "/api/rss",
+      "destination": "/api/rss"
+    },
+    {
+      "source": "/podcasts/assets/(.*)",
+      "destination": "/assets/$1"
+    },
+    {
+      "source": "/podcasts/(.*)",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/((?!api/|assets/|icon\\.svg|manifest\\.json|sw\\.js).*)",
+      "destination": "/index.html"
+    }
+  ]
+}

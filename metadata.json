@@ -1,0 +1,6 @@
+{
+  "name": "AudioCar Podcasts",
+  "description": "Reproductor y gestor de podcasts Modern Automotive sin base de datos optimizado para pantallas de coche (Tesla / Android Auto), tablets y móviles.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
