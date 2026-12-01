@@ -51,12 +51,17 @@ export interface UserSettings {
 }
 
 export interface ITunesPodcastResult {
-  collectionId: number;
+  collectionId: number | string;
   collectionName: string;
   artistName: string;
+  title?: string;
+  author?: string;
+  artwork?: string;
   artworkUrl600?: string;
   artworkUrl100?: string;
   feedUrl?: string;
   primaryGenreName?: string;
   trackCount?: number;
+  source?: 'apple' | 'fyyd';
 }
+

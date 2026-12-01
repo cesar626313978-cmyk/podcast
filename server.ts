@@ -19,17 +19,36 @@ async function startServer() {
 
     const url = req.query.url;
     if (!url || typeof url !== 'string') {
-      res.status(400).json({ error: 'Falta el parámetro ?url= con la dirección del feed RSS' });
+      res.status(400).json({
+        error: 'Falta el parámetro ?url= con la dirección del feed RSS',
+        status: 400,
+        url: null,
+      });
       return;
     }
 
     try {
       const data = await fetchAndParseRSS(url);
-      res.setHeader('Cache-Control', 's-maxage=900, stale-while-revalidate=3600');
+      res.setHeader('Cache-Control', 's-maxage=900, stale-while-revalidate=1800');
       res.status(200).json(data);
-    } catch (err) {
-      res.status(502).json({
-        error: err instanceof Error ? err.message : 'Error al procesar el feed RSS',
+    } catch (err: unknown) {
+      const errObj = err as { status?: number; url?: string; message?: string };
+      const upstreamStatus = typeof errObj?.status === 'number' ? errObj.status : 502;
+      const failedUrl = errObj?.url || url;
+      const errorMessage =
+        err instanceof Error ? err.message : 'Error al procesar el feed RSS';
+
+      console.error(
+        `[AudioCar RSS Proxy Error] status=${upstreamStatus} url=${failedUrl} message=${errorMessage}`
+      );
+
+      const responseStatus =
+        upstreamStatus === 422 || upstreamStatus === 400 ? upstreamStatus : 502;
+
+      res.status(responseStatus).json({
+        error: errorMessage,
+        status: upstreamStatus,
+        url: failedUrl,
       });
     }
   };

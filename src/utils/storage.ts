@@ -21,15 +21,15 @@ export const DEFAULT_SETTINGS: UserSettings = {
   hideCompleted: false,
 };
 
-// Real, verified public podcast RSS feeds for instant out-of-the-box experience in the car
+// Verified 100% public podcast RSS feeds available on-demand in Search / Suggestions
 export const RECOMMENDED_PODCASTS: PodcastSubscription[] = [
   {
-    id: 'ted-espanol',
-    title: 'TED en Español',
-    author: 'TED',
-    artwork: 'https://pi.tedcdn.com/r/talkstar-assets.s3.amazonaws.com/production/playlists/playlist_398/ted_en_espanol_1200x1200.jpg?quality=89&w=600',
-    feedUrl: 'https://feeds.feedburner.com/tedenespanol',
-    description: 'Ideas que vale la pena difundir, ahora en español. Charlas sobre ciencia, tecnología, diseño y cultura.',
+    id: 'radio-ambulante',
+    title: 'Radio Ambulante',
+    author: 'NPR / Radio Ambulante Studios',
+    artwork: 'https://media.npr.org/assets/img/2023/03/01/radio-ambulante-tile_sq-5b5b267d342764f9875878ff0b39e35455a14969.png?s=600',
+    feedUrl: 'https://feeds.npr.org/510315/podcast.xml',
+    description: 'Crónicas periodísticas y relatos sonoros de América Latina y el mundo hispanohablante.',
   },
   {
     id: 'kaizen-jaime-rodriguez',
@@ -40,32 +40,26 @@ export const RECOMMENDED_PODCASTS: PodcastSubscription[] = [
     description: 'Un podcast destinado a acercarte a personas, ideas y técnicas fascinantes para aprender un poco de todo.',
   },
   {
-    id: 'radio-ambulante',
-    title: 'Radio Ambulante',
-    author: 'NPR / Radio Ambulante Studios',
-    artwork: 'https://media.npr.org/assets/img/2023/03/01/radio-ambulante-tile_sq-5b5b267d342764f9875878ff0b39e35455a14969.png?s=600',
-    feedUrl: 'https://feeds.npr.org/510315/podcast.xml',
-    description: 'Crónicas periodísticas y relatos sonoros de América Latina y el mundo hispanohablante.',
+    id: 'el-hilo',
+    title: 'El Hilo',
+    author: 'Radio Ambulante Studios',
+    artwork: 'https://media.npr.org/assets/img/2022/09/23/el-hilo-tile_sq-62f8c7a7a6d6b0502578f24d47b9f8d38dc99205.png?s=600',
+    feedUrl: 'https://feeds.npr.org/510347/podcast.xml',
+    description: 'Las noticias más importantes de América Latina y el mundo hispanohablante, explicadas en profundidad cada semana.',
   },
   {
-    id: 'daily-tech-news',
-    title: 'Daily Tech News Show',
-    author: 'Tom Merritt',
-    artwork: 'https://is1-ssl.mzstatic.com/image/thumb/Podcasts126/v4/8d/2e/3c/8d2e3c78-2f44-91b7-082e-5f87467b8751/mza_11292696643988172531.png/600x600bb.jpg',
-    feedUrl: 'https://feeds.megaphone.fm/dtns',
-    description: 'Análisis diario de actualidad tecnológica, movilidad eléctrica, ciencia e industria digital.',
+    id: 'ted-talks-daily',
+    title: 'TED Talks Daily',
+    author: 'TED',
+    artwork: 'https://pi.tedcdn.com/r/talkstar-assets.s3.amazonaws.com/production/playlists/playlist_398/ted_en_espanol_1200x1200.jpg?quality=89&w=600',
+    feedUrl: 'https://pa.tedcdn.com/feeds/talks.rss',
+    description: 'Ideas sobre ciencia, tecnología, diseño, movilidad y cultura.',
   },
 ];
 
 export function loadSubscriptions(): PodcastSubscription[] {
   try {
-    const initialized = localStorage.getItem(STORAGE_KEYS.INITIALIZED);
     const raw = localStorage.getItem(STORAGE_KEYS.SUBS);
-    if (!raw && !initialized) {
-      localStorage.setItem(STORAGE_KEYS.INITIALIZED, 'true');
-      localStorage.setItem(STORAGE_KEYS.SUBS, JSON.stringify(RECOMMENDED_PODCASTS));
-      return RECOMMENDED_PODCASTS;
-    }
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? parsed : [];

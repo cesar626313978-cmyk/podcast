@@ -12,6 +12,7 @@ import {
   Compass,
   FileText,
   Headphones,
+  Home,
   Library,
   ListMusic,
   Monitor,
@@ -24,6 +25,7 @@ import {
   Rss,
   Search,
   Settings,
+  SlidersHorizontal,
   Sparkles,
   Sun,
   Trash2,
@@ -54,7 +56,11 @@ import {
   saveSettings,
   saveSubscriptions,
 } from './utils/storage';
-import { fetchPodcastFeed, searchITunesPodcasts } from './utils/api';
+import {
+  fetchPodcastFeed,
+  normalizeFeedUrlForComparison,
+  searchITunesPodcasts,
+} from './utils/api';
 import {
   formatDurationBadge,
   formatRemainingMinutes,
@@ -238,10 +244,10 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Debounced iTunes Search (400ms)
+  // Debounced Dual Search (400ms) — skips text search if user pasted an http:// or https:// URL
   useEffect(() => {
     const q = searchQuery.trim();
-    if (!q) {
+    if (!q || /^https?:\/\//i.test(q)) {
       setSearchResults([]);
       setSearchError(null);
       setIsSearching(false);
@@ -256,7 +262,7 @@ export default function App() {
         setSearchResults(results);
       } catch (err) {
         setSearchError(
-          err instanceof Error ? err.message : 'No se pudo completar la búsqueda en iTunes.'
+          err instanceof Error ? err.message : 'No se pudo completar la búsqueda.'
         );
       } finally {
         setIsSearching(false);
@@ -538,7 +544,7 @@ export default function App() {
     });
   }, []);
 
-  // Subscribe / Unsubscribe Logic
+  // Subscribe / Unsubscribe Logic (saves resolvedFeedUrl when auto-discovered)
   const handleSubscribePodcast = useCallback(
     async (subInput: {
       id?: string;
@@ -550,12 +556,15 @@ export default function App() {
       const cleanFeed = subInput.feedUrl.trim();
       if (!cleanFeed) return;
 
+      const normalizedInput = normalizeFeedUrlForComparison(cleanFeed);
       const existing = subscriptions.find(
-        (s) => s.feedUrl.toLowerCase() === cleanFeed.toLowerCase()
+        (s) => normalizeFeedUrlForComparison(s.feedUrl) === normalizedInput
       );
       if (existing) {
         setSubscriptions((prev) =>
-          prev.filter((s) => s.feedUrl.toLowerCase() !== cleanFeed.toLowerCase())
+          prev.filter(
+            (s) => normalizeFeedUrlForComparison(s.feedUrl) !== normalizedInput
+          )
         );
         return;
       }
@@ -573,12 +582,14 @@ export default function App() {
           feedUrl: cleanFeed,
         });
 
+        const finalFeedUrl = feedData.resolvedFeedUrl || cleanFeed;
+
         const newSub: PodcastSubscription = {
           id: subId,
           title: subInput.title || feedData.podcast.title,
           author: subInput.author || feedData.podcast.author,
           artwork: subInput.artwork || feedData.podcast.artwork,
-          feedUrl: cleanFeed,
+          feedUrl: finalFeedUrl,
           description: feedData.podcast.description,
         };
 
@@ -601,22 +612,33 @@ export default function App() {
     async (feedUrl: string) => {
       const cleanUrl = feedUrl.trim();
       if (!cleanUrl) return;
+      const normalizedInput = normalizeFeedUrlForComparison(cleanUrl);
       const already = subscriptions.some(
-        (s) => s.feedUrl.toLowerCase() === cleanUrl.toLowerCase()
+        (s) => normalizeFeedUrlForComparison(s.feedUrl) === normalizedInput
       );
       if (already) {
-        throw new Error('Este feed RSS ya está en tu lista de Mis Podcasts.');
+        throw new Error('Este podcast ya está en tu lista de Mis Podcasts.');
       }
 
       const subId = `rss-${Date.now().toString(36)}`;
       const feedData = await fetchPodcastFeed(cleanUrl, { id: subId, feedUrl: cleanUrl });
+      const finalFeedUrl = feedData.resolvedFeedUrl || cleanUrl;
+
+      const alreadyResolved = subscriptions.some(
+        (s) =>
+          normalizeFeedUrlForComparison(s.feedUrl) ===
+          normalizeFeedUrlForComparison(finalFeedUrl)
+      );
+      if (alreadyResolved) {
+        throw new Error('Este podcast ya está en tu lista de Mis Podcasts.');
+      }
 
       const newSub: PodcastSubscription = {
         id: subId,
         title: feedData.podcast.title,
         author: feedData.podcast.author,
         artwork: feedData.podcast.artwork,
-        feedUrl: cleanUrl,
+        feedUrl: finalFeedUrl,
         description: feedData.podcast.description,
       };
 
@@ -830,13 +852,91 @@ export default function App() {
         }}
       />
 
-      {/* ZONE 1: FIXED AUTOMOTIVE HEADER */}
-      <header className="sticky top-0 z-30 bg-[#FFFFFF]/95 dark:bg-[#1C1E22]/95 backdrop-blur-md border-b border-[#D1D5DB] dark:border-[#2A2D34]">
+      {/* ZONE 1: FIXED AUTOMOTIVE HEADER (Twin Design with AudioCar Radio) */}
+      <header className="sticky top-0 z-30 bg-[#FFFFFF]/95 dark:bg-[#0D0F14]/95 backdrop-blur-md border-b border-[#D1D5DB] dark:border-[#1E222B]">
         <div className="max-w-[1440px] mx-auto px-4 md:px-6 py-2.5 md:py-3">
           {/* Desktop / Car / Tablet Horizontal Single Row & Mobile Top Row */}
           <div className="flex items-center justify-between gap-3 md:gap-6">
-            {/* Left Zone: Hard Navigation Return to AudioCar Hub + Brand Identity */}
+            {/* Left Zone: Brand Lockup matching AudioCar Radio */}
             <div className="flex items-center gap-3 shrink-0">
+              <div className="flex items-center justify-center text-[#0066CC] dark:text-[#4DA8FF] drop-shadow-[0_0_10px_rgba(77,168,255,0.35)] shrink-0">
+                <Radio size={30} strokeWidth={1.9} />
+              </div>
+              <div className="flex flex-col">
+                <span className="text-lg md:text-xl font-extrabold tracking-tight text-[#111827] dark:text-white leading-tight whitespace-nowrap">
+                  AudioCar <span className="text-[#0066CC] dark:text-[#4DA8FF]">Podcasts</span>
+                </span>
+                <span className="text-[11px] md:text-xs font-medium text-[#6B7280] dark:text-[#8E95A2] leading-tight whitespace-nowrap">
+                  Programas, episodios y feeds RSS
+                </span>
+              </div>
+            </div>
+
+            {/* Center Zone: Primary Navigation Tabs (Car Display & Tablet Horizontal) */}
+            <nav
+              aria-label="Navegación principal"
+              className="hidden lg:flex items-center gap-1.5 bg-[#F2F4F7] dark:bg-[#111318] p-1 rounded-xl border border-[#D1D5DB] dark:border-[#242832]"
+            >
+              <button
+                onClick={() => {
+                  setActiveTab('novedades');
+                  setSelectedPodcastId(null);
+                }}
+                className={`h-10 px-4 rounded-lg text-sm font-bold flex items-center gap-2 transition whitespace-nowrap shrink-0 ${
+                  activeTab === 'novedades'
+                    ? 'bg-[#FFFFFF] dark:bg-[#1C1E22] text-[#0066CC] dark:text-[#4DA8FF] shadow-sm'
+                    : 'text-[#4B5563] dark:text-[#9CA3AF] hover:text-[#111827] dark:hover:text-[#F3F4F6]'
+                }`}
+              >
+                <Compass size={16} />
+                <span>Novedades</span>
+              </button>
+
+              <button
+                onClick={() => setActiveTab('podcasts')}
+                className={`h-10 px-4 rounded-lg text-sm font-bold flex items-center gap-2 transition whitespace-nowrap shrink-0 ${
+                  activeTab === 'podcasts'
+                    ? 'bg-[#FFFFFF] dark:bg-[#1C1E22] text-[#0066CC] dark:text-[#4DA8FF] shadow-sm'
+                    : 'text-[#4B5563] dark:text-[#9CA3AF] hover:text-[#111827] dark:hover:text-[#F3F4F6]'
+                }`}
+              >
+                <Library size={16} />
+                <span>Mis Podcasts</span>
+                <span className="font-mono text-xs tabular-nums opacity-75">
+                  ({subscriptions.length})
+                </span>
+              </button>
+
+              <button
+                onClick={() => setActiveTab('buscar')}
+                className={`h-10 px-4 rounded-lg text-sm font-bold flex items-center gap-2 transition whitespace-nowrap shrink-0 ${
+                  activeTab === 'buscar'
+                    ? 'bg-[#FFFFFF] dark:bg-[#1C1E22] text-[#0066CC] dark:text-[#4DA8FF] shadow-sm'
+                    : 'text-[#4B5563] dark:text-[#9CA3AF] hover:text-[#111827] dark:hover:text-[#F3F4F6]'
+                }`}
+              >
+                <Search size={16} />
+                <span>Buscar</span>
+              </button>
+
+              <button
+                onClick={() => setActiveTab('cola')}
+                className={`h-10 px-4 rounded-lg text-sm font-bold flex items-center gap-2 transition whitespace-nowrap shrink-0 ${
+                  activeTab === 'cola'
+                    ? 'bg-[#FFFFFF] dark:bg-[#1C1E22] text-[#0066CC] dark:text-[#4DA8FF] shadow-sm'
+                    : 'text-[#4B5563] dark:text-[#9CA3AF] hover:text-[#111827] dark:hover:text-[#F3F4F6]'
+                }`}
+              >
+                <ListMusic size={16} />
+                <span>Cola</span>
+                <span className="font-mono text-xs font-bold tabular-nums text-[#0066CC] dark:text-[#4DA8FF]">
+                  ({queue.length})
+                </span>
+              </button>
+            </nav>
+
+            {/* Right Zone: Twin Action Buttons (Inicio / OPML / Noche) matching AudioCar Radio */}
+            <div className="flex items-center gap-2 shrink-0">
               <a
                 href="/"
                 onClick={() => {
@@ -847,103 +947,29 @@ export default function App() {
                   window.location.href = '/';
                 }}
                 title="Volver a AudioCar Hub"
-                className="min-h-[48px] md:min-h-[56px] px-3.5 md:px-4 rounded-2xl bg-[#F2F4F7] dark:bg-[#121316] border border-[#D1D5DB] dark:border-[#2A2D34] hover:border-[#0066CC] dark:hover:border-[#4DA8FF] text-sm md:text-base font-bold text-[#111827] dark:text-[#F3F4F6] flex items-center gap-2 active:scale-95 transition whitespace-nowrap shrink-0"
+                className="h-11 px-3.5 md:px-4 rounded-xl bg-[#F2F4F7] dark:bg-[#111318] border border-[#D1D5DB] dark:border-[#242832] hover:border-[#0066CC] dark:hover:border-[#4DA8FF] text-xs md:text-sm font-semibold text-[#111827] dark:text-white flex items-center gap-2 active:scale-95 transition whitespace-nowrap shrink-0"
               >
-                <ArrowLeft size={18} className="text-[#0066CC] dark:text-[#4DA8FF]" />
-                <span>Hub</span>
+                <Home size={16} className="text-[#0066CC] dark:text-[#4DA8FF]" />
+                <span>Inicio</span>
               </a>
-
-              <div className="flex items-center gap-2.5">
-                <div className="w-10 h-10 md:w-11 md:h-11 rounded-2xl bg-[#0066CC]/15 dark:bg-[#4DA8FF]/15 border border-[#0066CC]/30 dark:border-[#4DA8FF]/30 flex items-center justify-center text-[#0066CC] dark:text-[#4DA8FF] shrink-0">
-                  <Radio size={22} />
-                </div>
-                <span className="text-base md:text-lg font-extrabold tracking-tight text-[#111827] dark:text-[#F3F4F6] whitespace-nowrap">
-                  AudioCar <span className="text-[#0066CC] dark:text-[#4DA8FF]">Podcasts</span>
-                </span>
-              </div>
-            </div>
-
-            {/* Center Zone: Primary Navigation Tabs (Car Display & Tablet Horizontal) */}
-            <nav
-              aria-label="Navegación principal"
-              className="hidden lg:flex items-center gap-2 bg-[#F2F4F7] dark:bg-[#121316] p-1.5 rounded-2xl border border-[#D1D5DB] dark:border-[#2A2D34]"
-            >
-              <button
-                onClick={() => {
-                  setActiveTab('novedades');
-                  setSelectedPodcastId(null);
-                }}
-                className={`min-h-[48px] px-5 rounded-xl text-sm font-bold flex items-center gap-2 transition whitespace-nowrap shrink-0 ${
-                  activeTab === 'novedades'
-                    ? 'bg-[#FFFFFF] dark:bg-[#1C1E22] text-[#0066CC] dark:text-[#4DA8FF] shadow-sm'
-                    : 'text-[#4B5563] dark:text-[#9CA3AF] hover:text-[#111827] dark:hover:text-[#F3F4F6]'
-                }`}
-              >
-                <Compass size={18} />
-                <span>Novedades</span>
-              </button>
-
-              <button
-                onClick={() => setActiveTab('podcasts')}
-                className={`min-h-[48px] px-5 rounded-xl text-sm font-bold flex items-center gap-2 transition whitespace-nowrap shrink-0 ${
-                  activeTab === 'podcasts'
-                    ? 'bg-[#FFFFFF] dark:bg-[#1C1E22] text-[#0066CC] dark:text-[#4DA8FF] shadow-sm'
-                    : 'text-[#4B5563] dark:text-[#9CA3AF] hover:text-[#111827] dark:hover:text-[#F3F4F6]'
-                }`}
-              >
-                <Library size={18} />
-                <span>Mis Podcasts</span>
-                <span className="font-mono text-xs tabular-nums opacity-75">
-                  ({subscriptions.length})
-                </span>
-              </button>
-
-              <button
-                onClick={() => setActiveTab('buscar')}
-                className={`min-h-[48px] px-5 rounded-xl text-sm font-bold flex items-center gap-2 transition whitespace-nowrap shrink-0 ${
-                  activeTab === 'buscar'
-                    ? 'bg-[#FFFFFF] dark:bg-[#1C1E22] text-[#0066CC] dark:text-[#4DA8FF] shadow-sm'
-                    : 'text-[#4B5563] dark:text-[#9CA3AF] hover:text-[#111827] dark:hover:text-[#F3F4F6]'
-                }`}
-              >
-                <Search size={18} />
-                <span>Buscar</span>
-              </button>
-
-              <button
-                onClick={() => setActiveTab('cola')}
-                className={`min-h-[48px] px-5 rounded-xl text-sm font-bold flex items-center gap-2 transition whitespace-nowrap shrink-0 ${
-                  activeTab === 'cola'
-                    ? 'bg-[#FFFFFF] dark:bg-[#1C1E22] text-[#0066CC] dark:text-[#4DA8FF] shadow-sm'
-                    : 'text-[#4B5563] dark:text-[#9CA3AF] hover:text-[#111827] dark:hover:text-[#F3F4F6]'
-                }`}
-              >
-                <ListMusic size={18} />
-                <span>Cola</span>
-                <span className="font-mono text-xs font-bold tabular-nums text-[#0066CC] dark:text-[#4DA8FF]">
-                  ({queue.length})
-                </span>
-              </button>
-            </nav>
-
-            {/* Right Zone: Theme Cycle Button (Auto / Día / Noche) & OPML Settings */}
-            <div className="flex items-center gap-2 shrink-0">
-              <button
-                onClick={handleCycleTheme}
-                title={`Tema actual: ${themeBadge.label}. Pulsa para cambiar Auto / Día / Noche`}
-                className="min-h-[48px] md:min-h-[56px] px-3.5 md:px-4 rounded-2xl bg-[#F2F4F7] dark:bg-[#121316] border border-[#D1D5DB] dark:border-[#2A2D34] hover:border-[#0066CC] dark:hover:border-[#4DA8FF] text-xs md:text-sm font-semibold text-[#111827] dark:text-[#F3F4F6] flex items-center gap-2 transition whitespace-nowrap shrink-0"
-              >
-                <ThemeIcon size={18} className="text-[#0066CC] dark:text-[#4DA8FF]" />
-                <span>{themeBadge.label}</span>
-              </button>
 
               <button
                 onClick={() => setIsSettingsOpen(true)}
                 aria-label="Abrir ajustes y copias OPML"
                 title="Ajustes, RSS manual y copias OPML"
-                className="min-w-[48px] min-h-[48px] md:min-w-[56px] md:min-h-[56px] rounded-2xl bg-[#F2F4F7] dark:bg-[#121316] border border-[#D1D5DB] dark:border-[#2A2D34] hover:border-[#0066CC] dark:hover:border-[#4DA8FF] flex items-center justify-center text-[#111827] dark:text-[#F3F4F6] transition shrink-0"
+                className="h-11 px-3.5 md:px-4 rounded-xl bg-[#F2F4F7] dark:bg-[#111318] border border-[#D1D5DB] dark:border-[#242832] hover:border-[#0066CC] dark:hover:border-[#4DA8FF] text-xs md:text-sm font-semibold text-[#111827] dark:text-white flex items-center gap-2 active:scale-95 transition whitespace-nowrap shrink-0"
               >
-                <Settings size={20} />
+                <SlidersHorizontal size={16} className="text-[#0066CC] dark:text-[#4DA8FF]" />
+                <span>OPML</span>
+              </button>
+
+              <button
+                onClick={handleCycleTheme}
+                title={`Tema actual: ${themeBadge.label}. Pulsa para cambiar Auto / Día / Noche`}
+                className="h-11 px-3.5 md:px-4 rounded-xl bg-[#F2F4F7] dark:bg-[#111318] border border-[#D1D5DB] dark:border-[#242832] hover:border-[#0066CC] dark:hover:border-[#4DA8FF] text-xs md:text-sm font-semibold text-[#111827] dark:text-white flex items-center gap-2 active:scale-95 transition whitespace-nowrap shrink-0"
+              >
+                <ThemeIcon size={16} className="text-[#0066CC] dark:text-[#4DA8FF]" />
+                <span>{themeBadge.label}</span>
               </button>
             </div>
           </div>
@@ -1430,35 +1456,79 @@ export default function App() {
           </div>
         )}
 
-        {/* TAB 3: BUSCAR (iTunes Search API with 400ms Debounce + Direct Manual RSS Input) */}
+        {/* TAB 3: BUSCAR (Dual Search: Apple Podcasts + Fyyd API with 400ms Debounce + Direct Manual RSS Input) */}
         {activeTab === 'buscar' && (
           <div className="space-y-8">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-              {/* iTunes Search Input Box */}
+              {/* Dual Search & Smart URL Paste Input Box */}
               <div className="lg:col-span-7 rounded-3xl p-5 md:p-6 bg-[#FFFFFF] dark:bg-[#1C1E22] border border-[#D1D5DB] dark:border-[#2A2D34] space-y-3">
                 <label
                   htmlFor="itunes-search-input"
                   className="text-base font-bold text-[#111827] dark:text-[#F3F4F6] flex items-center gap-2"
                 >
                   <Search size={18} className="text-[#0066CC] dark:text-[#4DA8FF]" />
-                  <span>Directorio de Podcasts (iTunes Search API)</span>
+                  <span>Buscador Dual y Auto-Descubrimiento (Apple + Fyyd + Web/iVoox)</span>
                 </label>
-                <div className="relative">
-                  <input
-                    id="itunes-search-input"
-                    type="search"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Buscar por programa, temática o autor (ej. Motor, Historia, Tecnología, Radio...)"
-                    className="w-full min-h-[56px] pl-4 pr-12 rounded-2xl bg-[#F2F4F7] dark:bg-[#121316] border border-[#D1D5DB] dark:border-[#2A2D34] text-sm md:text-base text-[#111827] dark:text-[#F3F4F6] placeholder-[#4B5563]/70 dark:placeholder-[#9CA3AF]/70 focus:outline-none focus:border-[#0066CC] dark:focus:border-[#4DA8FF]"
-                  />
-                  {isSearching && (
-                    <RefreshCw
-                      size={18}
-                      className="animate-spin text-[#0066CC] dark:text-[#4DA8FF] absolute right-4 top-1/2 -translate-y-1/2"
+                <form
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    const trimmed = searchQuery.trim();
+                    if (!trimmed) return;
+                    if (/^https?:\/\//i.test(trimmed)) {
+                      setManualFeedStatus(null);
+                      setSearchError(null);
+                      setSubscribingFeedUrl(trimmed);
+                      try {
+                        await handleAddManualRss(trimmed);
+                        setSearchQuery('');
+                        setManualFeedStatus({
+                          type: 'success',
+                          text: 'Podcast descubierto y añadido a Mis Podcasts.',
+                        });
+                      } catch (err) {
+                        setSearchError(
+                          err instanceof Error
+                            ? err.message
+                            : 'No se encontró un feed RSS público en este enlace'
+                        );
+                      } finally {
+                        setSubscribingFeedUrl(null);
+                      }
+                    }
+                  }}
+                  className="relative flex gap-2"
+                >
+                  <div className="relative flex-1">
+                    <input
+                      id="itunes-search-input"
+                      type="search"
+                      value={searchQuery}
+                      onChange={(e) => {
+                        setSearchQuery(e.target.value);
+                        setSearchError(null);
+                      }}
+                      placeholder="Buscar podcast o pegar enlace (RSS, iVoox, web...)"
+                      className="w-full min-h-[56px] pl-4 pr-12 rounded-2xl bg-[#F2F4F7] dark:bg-[#121316] border border-[#D1D5DB] dark:border-[#2A2D34] text-sm md:text-base text-[#111827] dark:text-[#F3F4F6] placeholder-[#4B5563]/70 dark:placeholder-[#9CA3AF]/70 focus:outline-none focus:border-[#0066CC] dark:focus:border-[#4DA8FF]"
                     />
+                    {(isSearching || subscribingFeedUrl === searchQuery.trim()) && (
+                      <RefreshCw
+                        size={18}
+                        className="animate-spin text-[#0066CC] dark:text-[#4DA8FF] absolute right-4 top-1/2 -translate-y-1/2"
+                      />
+                    )}
+                  </div>
+
+                  {/^https?:\/\//i.test(searchQuery.trim()) && (
+                    <button
+                      type="submit"
+                      disabled={Boolean(subscribingFeedUrl)}
+                      className="min-h-[56px] px-5 rounded-2xl bg-[#0066CC] dark:bg-[#4DA8FF] text-white dark:text-[#121316] font-bold text-sm flex items-center gap-2 hover:opacity-95 disabled:opacity-40 whitespace-nowrap shrink-0 transition"
+                    >
+                      <Plus size={18} />
+                      <span>Añadir</span>
+                    </button>
                   )}
-                </div>
+                </form>
                 <div className="flex flex-wrap items-center gap-2 pt-1">
                   <span className="text-xs text-[#4B5563] dark:text-[#9CA3AF]">
                     Sugerencias rápidas:
@@ -1478,7 +1548,7 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Direct Manual RSS Feed Box (iVoox / Independent Feeds) */}
+              {/* Direct Manual RSS / Webpage URL Box (iVoox / Web / Independent Feeds) */}
               <form
                 onSubmit={async (e) => {
                   e.preventDefault();
@@ -1490,7 +1560,7 @@ export default function App() {
                     setManualFeedInput('');
                     setManualFeedStatus({
                       type: 'success',
-                      text: 'Feed RSS añadido a Mis Podcasts.',
+                      text: 'Feed RSS descubierto y añadido a Mis Podcasts.',
                     });
                   } catch (err) {
                     setManualFeedStatus({
@@ -1498,7 +1568,7 @@ export default function App() {
                       text:
                         err instanceof Error
                           ? err.message
-                          : 'No se pudo cargar el feed RSS.',
+                          : 'No se encontró un feed RSS público en este enlace',
                     });
                   } finally {
                     setSubscribingFeedUrl(null);
@@ -1511,7 +1581,7 @@ export default function App() {
                   className="text-base font-bold text-[#111827] dark:text-[#F3F4F6] flex items-center gap-2"
                 >
                   <Rss size={18} className="text-[#0066CC] dark:text-[#4DA8FF]" />
-                  <span>Añadir RSS Manual (iVoox / Independientes)</span>
+                  <span>Enlace Directo (Web, iVoox o RSS)</span>
                 </label>
                 <div className="flex gap-2">
                   <input
@@ -1519,7 +1589,7 @@ export default function App() {
                     type="url"
                     value={manualFeedInput}
                     onChange={(e) => setManualFeedInput(e.target.value)}
-                    placeholder="https://..."
+                    placeholder="https://www.ivoox.com/... o web del podcast"
                     className="flex-1 min-h-[56px] px-4 rounded-2xl bg-[#F2F4F7] dark:bg-[#121316] border border-[#D1D5DB] dark:border-[#2A2D34] text-sm text-[#111827] dark:text-[#F3F4F6] placeholder-[#4B5563]/70 dark:placeholder-[#9CA3AF]/70 focus:outline-none focus:border-[#0066CC] dark:focus:border-[#4DA8FF]"
                   />
                   <button
@@ -1527,7 +1597,7 @@ export default function App() {
                     disabled={!manualFeedInput.trim() || Boolean(subscribingFeedUrl)}
                     className="min-h-[56px] px-5 rounded-2xl bg-[#0066CC] dark:bg-[#4DA8FF] text-white dark:text-[#121316] font-bold text-sm disabled:opacity-40 whitespace-nowrap shrink-0"
                   >
-                    Añadir RSS
+                    Añadir
                   </button>
                 </div>
                 {manualFeedStatus && (
@@ -1551,7 +1621,7 @@ export default function App() {
               </div>
             )}
 
-            {searchQuery.trim() ? (
+            {searchQuery.trim() && !/^https?:\/\//i.test(searchQuery.trim()) ? (
               <div className="space-y-4">
                 <h2 className="text-lg font-bold">
                   Resultados para “{searchQuery.trim()}” ({searchResults.length})
@@ -1574,44 +1644,57 @@ export default function App() {
                   <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                     {searchResults.map((item) => {
                       const feedUrl = item.feedUrl || '';
+                      const normalizedFeed = normalizeFeedUrlForComparison(feedUrl);
                       const isFollowing = subscriptions.some(
-                        (s) => s.feedUrl.toLowerCase() === feedUrl.toLowerCase()
+                        (s) => normalizeFeedUrlForComparison(s.feedUrl) === normalizedFeed
                       );
                       const isLoadingThis = subscribingFeedUrl === feedUrl;
+                      const displayTitle = item.title || item.collectionName;
+                      const displayAuthor = item.author || item.artistName;
+                      const displayArtwork =
+                        item.artwork || item.artworkUrl600 || item.artworkUrl100 || '';
 
                       return (
                         <div
-                          key={item.collectionId}
+                          key={`${item.source || 'pod'}-${item.collectionId}`}
                           className="rounded-2xl p-4 bg-[#FFFFFF] dark:bg-[#1C1E22] border border-[#D1D5DB] dark:border-[#2A2D34] flex items-center justify-between gap-4"
                         >
                           <div className="flex items-center gap-3.5 min-w-0">
                             <PodcastArtwork
-                              src={item.artworkUrl600 || item.artworkUrl100}
-                              alt={item.collectionName}
+                              src={displayArtwork}
+                              alt={displayTitle}
                               className="w-16 h-16 md:w-20 md:h-20 rounded-2xl border border-[#D1D5DB] dark:border-[#2A2D34]"
                             />
                             <div className="min-w-0">
                               <h3 className="text-sm md:text-base font-bold text-[#111827] dark:text-[#F3F4F6] line-clamp-2">
-                                {item.collectionName}
+                                {displayTitle}
                               </h3>
                               <p className="text-xs text-[#4B5563] dark:text-[#9CA3AF] truncate mt-0.5">
-                                {item.artistName}
+                                {displayAuthor}
                               </p>
-                              {item.primaryGenreName && (
-                                <p className="text-[11px] text-[#0066CC] dark:text-[#4DA8FF] mt-1">
-                                  {item.primaryGenreName}
-                                </p>
-                              )}
+                              <div className="flex items-center gap-1.5 text-[11px] text-[#0066CC] dark:text-[#4DA8FF] mt-1">
+                                {item.primaryGenreName && (
+                                  <span className="truncate">{item.primaryGenreName}</span>
+                                )}
+                                {item.primaryGenreName && item.source === 'fyyd' && (
+                                  <span aria-hidden="true">·</span>
+                                )}
+                                {item.source === 'fyyd' && (
+                                  <span className="font-mono text-[10px] text-[#4B5563] dark:text-[#9CA3AF]">
+                                    Fyyd
+                                  </span>
+                                )}
+                              </div>
                             </div>
                           </div>
 
                           <button
                             onClick={() =>
                               handleSubscribePodcast({
-                                id: `itunes-${item.collectionId}`,
-                                title: item.collectionName,
-                                author: item.artistName,
-                                artwork: item.artworkUrl600 || item.artworkUrl100 || '',
+                                id: `${item.source || 'pod'}-${item.collectionId}`,
+                                title: displayTitle,
+                                author: displayAuthor,
+                                artwork: displayArtwork,
                                 feedUrl,
                               })
                             }
