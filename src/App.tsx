@@ -855,26 +855,10 @@ export default function App() {
       {/* ZONE 1: FIXED AUTOMOTIVE HEADER (Twin Design with AudioCar Radio) */}
       <header className="sticky top-0 z-30 bg-[#FFFFFF]/95 dark:bg-[#0D0F14]/95 backdrop-blur-md border-b border-[#D1D5DB] dark:border-[#1E222B] overflow-hidden">
         <div className="max-w-[1440px] mx-auto px-3 md:px-6 h-14 md:h-16 flex items-center justify-between gap-2">
-          {/* Left Zone: Brand Lockup matching AudioCar Radio */}
-          <div className="flex items-center gap-2.5 min-w-0 shrink-0">
-            <a
-              href="/"
-              onClick={() => {
-                if (audioRef.current) {
-                  audioRef.current.pause();
-                  audioRef.current.src = '';
-                }
-                window.location.href = '/';
-              }}
-              title="Volver a AudioCar Hub"
-              className="w-9 h-9 md:w-auto md:h-11 md:px-4 rounded-xl bg-[#F2F4F7] dark:bg-[#111318] border border-[#D1D5DB] dark:border-[#242832] hover:border-[#0066CC] dark:hover:border-[#4DA8FF] text-xs md:text-sm font-semibold text-[#111827] dark:text-white flex items-center justify-center gap-1.5 active:scale-95 transition whitespace-nowrap shrink-0"
-            >
-              <Home size={16} className="text-[#0066CC] dark:text-[#4DA8FF]" />
-              <span className="hidden md:inline">Hub</span>
-            </a>
-
+          {/* Left Zone: Brand Lockup on far-left corner + Inicio button to its right */}
+          <div className="flex items-center gap-2.5 md:gap-3.5 min-w-0 shrink-0">
             <div className="flex items-center gap-2 min-w-0">
-              <div className="hidden sm:flex items-center justify-center text-[#0066CC] dark:text-[#4DA8FF] drop-shadow-[0_0_10px_rgba(77,168,255,0.35)] shrink-0">
+              <div className="flex items-center justify-center text-[#0066CC] dark:text-[#4DA8FF] drop-shadow-[0_0_10px_rgba(77,168,255,0.35)] shrink-0">
                 <Radio size={24} strokeWidth={1.9} />
               </div>
               <div className="flex flex-col min-w-0">
@@ -886,6 +870,22 @@ export default function App() {
                 </span>
               </div>
             </div>
+
+            <a
+              href="/"
+              onClick={() => {
+                if (audioRef.current) {
+                  audioRef.current.pause();
+                  audioRef.current.src = '';
+                }
+                window.location.href = '/';
+              }}
+              title="Volver a AudioCar Hub"
+              className="h-9 md:h-11 px-3 md:px-4 rounded-xl bg-[#F2F4F7] dark:bg-[#111318] border border-[#D1D5DB] dark:border-[#242832] hover:border-[#0066CC] dark:hover:border-[#4DA8FF] text-xs md:text-sm font-semibold text-[#111827] dark:text-white flex items-center justify-center gap-1.5 md:gap-2 active:scale-95 transition whitespace-nowrap shrink-0"
+            >
+              <Home size={16} className="text-[#0066CC] dark:text-[#4DA8FF] shrink-0" />
+              <span>Inicio</span>
+            </a>
           </div>
 
           {/* Center Zone: Primary Navigation Tabs (Desktop / Car Display) */}
