@@ -853,141 +853,55 @@ export default function App() {
       />
 
       {/* ZONE 1: FIXED AUTOMOTIVE HEADER (Twin Design with AudioCar Radio) */}
-      <header className="sticky top-0 z-30 bg-[#FFFFFF]/95 dark:bg-[#0D0F14]/95 backdrop-blur-md border-b border-[#D1D5DB] dark:border-[#1E222B]">
-        <div className="max-w-[1440px] mx-auto px-4 md:px-6 py-2.5 md:py-3">
-          {/* Desktop / Car / Tablet Horizontal Single Row & Mobile Top Row */}
-          <div className="flex items-center justify-between gap-3 md:gap-6">
-            {/* Left Zone: Brand Lockup matching AudioCar Radio */}
-            <div className="flex items-center gap-3 shrink-0">
-              <div className="flex items-center justify-center text-[#0066CC] dark:text-[#4DA8FF] drop-shadow-[0_0_10px_rgba(77,168,255,0.35)] shrink-0">
-                <Radio size={30} strokeWidth={1.9} />
+      <header className="sticky top-0 z-30 bg-[#FFFFFF]/95 dark:bg-[#0D0F14]/95 backdrop-blur-md border-b border-[#D1D5DB] dark:border-[#1E222B] overflow-hidden">
+        <div className="max-w-[1440px] mx-auto px-3 md:px-6 h-14 md:h-16 flex items-center justify-between gap-2">
+          {/* Left Zone: Brand Lockup matching AudioCar Radio */}
+          <div className="flex items-center gap-2.5 min-w-0 shrink-0">
+            <a
+              href="/"
+              onClick={() => {
+                if (audioRef.current) {
+                  audioRef.current.pause();
+                  audioRef.current.src = '';
+                }
+                window.location.href = '/';
+              }}
+              title="Volver a AudioCar Hub"
+              className="w-9 h-9 md:w-auto md:h-11 md:px-4 rounded-xl bg-[#F2F4F7] dark:bg-[#111318] border border-[#D1D5DB] dark:border-[#242832] hover:border-[#0066CC] dark:hover:border-[#4DA8FF] text-xs md:text-sm font-semibold text-[#111827] dark:text-white flex items-center justify-center gap-1.5 active:scale-95 transition whitespace-nowrap shrink-0"
+            >
+              <Home size={16} className="text-[#0066CC] dark:text-[#4DA8FF]" />
+              <span className="hidden md:inline">Hub</span>
+            </a>
+
+            <div className="flex items-center gap-2 min-w-0">
+              <div className="hidden sm:flex items-center justify-center text-[#0066CC] dark:text-[#4DA8FF] drop-shadow-[0_0_10px_rgba(77,168,255,0.35)] shrink-0">
+                <Radio size={24} strokeWidth={1.9} />
               </div>
-              <div className="flex flex-col">
-                <span className="text-lg md:text-xl font-extrabold tracking-tight text-[#111827] dark:text-white leading-tight whitespace-nowrap">
+              <div className="flex flex-col min-w-0">
+                <span className="text-base md:text-xl font-extrabold tracking-tight text-[#111827] dark:text-white leading-tight truncate">
                   AudioCar <span className="text-[#0066CC] dark:text-[#4DA8FF]">Podcasts</span>
                 </span>
-                <span className="text-[11px] md:text-xs font-medium text-[#6B7280] dark:text-[#8E95A2] leading-tight whitespace-nowrap">
+                <span className="hidden md:block text-xs font-medium text-[#6B7280] dark:text-[#8E95A2] leading-tight whitespace-nowrap">
                   Programas, episodios y feeds RSS
                 </span>
               </div>
             </div>
-
-            {/* Center Zone: Primary Navigation Tabs (Car Display & Tablet Horizontal) */}
-            <nav
-              aria-label="Navegación principal"
-              className="hidden lg:flex items-center gap-1.5 bg-[#F2F4F7] dark:bg-[#111318] p-1 rounded-xl border border-[#D1D5DB] dark:border-[#242832]"
-            >
-              <button
-                onClick={() => {
-                  setActiveTab('novedades');
-                  setSelectedPodcastId(null);
-                }}
-                className={`h-10 px-4 rounded-lg text-sm font-bold flex items-center gap-2 transition whitespace-nowrap shrink-0 ${
-                  activeTab === 'novedades'
-                    ? 'bg-[#FFFFFF] dark:bg-[#1C1E22] text-[#0066CC] dark:text-[#4DA8FF] shadow-sm'
-                    : 'text-[#4B5563] dark:text-[#9CA3AF] hover:text-[#111827] dark:hover:text-[#F3F4F6]'
-                }`}
-              >
-                <Compass size={16} />
-                <span>Novedades</span>
-              </button>
-
-              <button
-                onClick={() => setActiveTab('podcasts')}
-                className={`h-10 px-4 rounded-lg text-sm font-bold flex items-center gap-2 transition whitespace-nowrap shrink-0 ${
-                  activeTab === 'podcasts'
-                    ? 'bg-[#FFFFFF] dark:bg-[#1C1E22] text-[#0066CC] dark:text-[#4DA8FF] shadow-sm'
-                    : 'text-[#4B5563] dark:text-[#9CA3AF] hover:text-[#111827] dark:hover:text-[#F3F4F6]'
-                }`}
-              >
-                <Library size={16} />
-                <span>Mis Podcasts</span>
-                <span className="font-mono text-xs tabular-nums opacity-75">
-                  ({subscriptions.length})
-                </span>
-              </button>
-
-              <button
-                onClick={() => setActiveTab('buscar')}
-                className={`h-10 px-4 rounded-lg text-sm font-bold flex items-center gap-2 transition whitespace-nowrap shrink-0 ${
-                  activeTab === 'buscar'
-                    ? 'bg-[#FFFFFF] dark:bg-[#1C1E22] text-[#0066CC] dark:text-[#4DA8FF] shadow-sm'
-                    : 'text-[#4B5563] dark:text-[#9CA3AF] hover:text-[#111827] dark:hover:text-[#F3F4F6]'
-                }`}
-              >
-                <Search size={16} />
-                <span>Buscar</span>
-              </button>
-
-              <button
-                onClick={() => setActiveTab('cola')}
-                className={`h-10 px-4 rounded-lg text-sm font-bold flex items-center gap-2 transition whitespace-nowrap shrink-0 ${
-                  activeTab === 'cola'
-                    ? 'bg-[#FFFFFF] dark:bg-[#1C1E22] text-[#0066CC] dark:text-[#4DA8FF] shadow-sm'
-                    : 'text-[#4B5563] dark:text-[#9CA3AF] hover:text-[#111827] dark:hover:text-[#F3F4F6]'
-                }`}
-              >
-                <ListMusic size={16} />
-                <span>Cola</span>
-                <span className="font-mono text-xs font-bold tabular-nums text-[#0066CC] dark:text-[#4DA8FF]">
-                  ({queue.length})
-                </span>
-              </button>
-            </nav>
-
-            {/* Right Zone: Twin Action Buttons (Inicio / OPML / Noche) matching AudioCar Radio */}
-            <div className="flex items-center gap-2 shrink-0">
-              <a
-                href="/"
-                onClick={() => {
-                  if (audioRef.current) {
-                    audioRef.current.pause();
-                    audioRef.current.src = '';
-                  }
-                  window.location.href = '/';
-                }}
-                title="Volver a AudioCar Hub"
-                className="h-11 px-3.5 md:px-4 rounded-xl bg-[#F2F4F7] dark:bg-[#111318] border border-[#D1D5DB] dark:border-[#242832] hover:border-[#0066CC] dark:hover:border-[#4DA8FF] text-xs md:text-sm font-semibold text-[#111827] dark:text-white flex items-center gap-2 active:scale-95 transition whitespace-nowrap shrink-0"
-              >
-                <Home size={16} className="text-[#0066CC] dark:text-[#4DA8FF]" />
-                <span>Inicio</span>
-              </a>
-
-              <button
-                onClick={() => setIsSettingsOpen(true)}
-                aria-label="Abrir ajustes y copias OPML"
-                title="Ajustes, RSS manual y copias OPML"
-                className="h-11 px-3.5 md:px-4 rounded-xl bg-[#F2F4F7] dark:bg-[#111318] border border-[#D1D5DB] dark:border-[#242832] hover:border-[#0066CC] dark:hover:border-[#4DA8FF] text-xs md:text-sm font-semibold text-[#111827] dark:text-white flex items-center gap-2 active:scale-95 transition whitespace-nowrap shrink-0"
-              >
-                <SlidersHorizontal size={16} className="text-[#0066CC] dark:text-[#4DA8FF]" />
-                <span>OPML</span>
-              </button>
-
-              <button
-                onClick={handleCycleTheme}
-                title={`Tema actual: ${themeBadge.label}. Pulsa para cambiar Auto / Día / Noche`}
-                className="h-11 px-3.5 md:px-4 rounded-xl bg-[#F2F4F7] dark:bg-[#111318] border border-[#D1D5DB] dark:border-[#242832] hover:border-[#0066CC] dark:hover:border-[#4DA8FF] text-xs md:text-sm font-semibold text-[#111827] dark:text-white flex items-center gap-2 active:scale-95 transition whitespace-nowrap shrink-0"
-              >
-                <ThemeIcon size={16} className="text-[#0066CC] dark:text-[#4DA8FF]" />
-                <span>{themeBadge.label}</span>
-              </button>
-            </div>
           </div>
 
-          {/* Mobile & Compact Tablet Touch Tab Bar (< lg) */}
+          {/* Center Zone: Primary Navigation Tabs (Desktop / Car Display) */}
           <nav
-            aria-label="Pestañas de navegación móvil"
-            className="grid lg:hidden grid-cols-4 gap-1.5 mt-2.5 bg-[#F2F4F7] dark:bg-[#121316] p-1 rounded-2xl border border-[#D1D5DB] dark:border-[#2A2D34]"
+            aria-label="Navegación principal"
+            className="hidden md:flex items-center gap-1.5 bg-[#F2F4F7] dark:bg-[#111318] p-1 rounded-xl border border-[#D1D5DB] dark:border-[#242832]"
           >
             <button
               onClick={() => {
                 setActiveTab('novedades');
                 setSelectedPodcastId(null);
               }}
-              className={`min-h-[46px] rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition whitespace-nowrap ${
+              className={`h-10 px-4 rounded-lg text-sm font-bold flex items-center gap-2 transition whitespace-nowrap shrink-0 ${
                 activeTab === 'novedades'
                   ? 'bg-[#FFFFFF] dark:bg-[#1C1E22] text-[#0066CC] dark:text-[#4DA8FF] shadow-sm'
-                  : 'text-[#4B5563] dark:text-[#9CA3AF]'
+                  : 'text-[#4B5563] dark:text-[#9CA3AF] hover:text-[#111827] dark:hover:text-[#F3F4F6]'
               }`}
             >
               <Compass size={16} />
@@ -996,22 +910,25 @@ export default function App() {
 
             <button
               onClick={() => setActiveTab('podcasts')}
-              className={`min-h-[46px] rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition whitespace-nowrap ${
+              className={`h-10 px-4 rounded-lg text-sm font-bold flex items-center gap-2 transition whitespace-nowrap shrink-0 ${
                 activeTab === 'podcasts'
                   ? 'bg-[#FFFFFF] dark:bg-[#1C1E22] text-[#0066CC] dark:text-[#4DA8FF] shadow-sm'
-                  : 'text-[#4B5563] dark:text-[#9CA3AF]'
+                  : 'text-[#4B5563] dark:text-[#9CA3AF] hover:text-[#111827] dark:hover:text-[#F3F4F6]'
               }`}
             >
               <Library size={16} />
-              <span>Podcasts</span>
+              <span>Mis Podcasts</span>
+              <span className="font-mono text-xs tabular-nums opacity-75">
+                ({subscriptions.length})
+              </span>
             </button>
 
             <button
               onClick={() => setActiveTab('buscar')}
-              className={`min-h-[46px] rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition whitespace-nowrap ${
+              className={`h-10 px-4 rounded-lg text-sm font-bold flex items-center gap-2 transition whitespace-nowrap shrink-0 ${
                 activeTab === 'buscar'
                   ? 'bg-[#FFFFFF] dark:bg-[#1C1E22] text-[#0066CC] dark:text-[#4DA8FF] shadow-sm'
-                  : 'text-[#4B5563] dark:text-[#9CA3AF]'
+                  : 'text-[#4B5563] dark:text-[#9CA3AF] hover:text-[#111827] dark:hover:text-[#F3F4F6]'
               }`}
             >
               <Search size={16} />
@@ -1020,34 +937,59 @@ export default function App() {
 
             <button
               onClick={() => setActiveTab('cola')}
-              className={`min-h-[46px] rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition whitespace-nowrap ${
+              className={`h-10 px-4 rounded-lg text-sm font-bold flex items-center gap-2 transition whitespace-nowrap shrink-0 ${
                 activeTab === 'cola'
                   ? 'bg-[#FFFFFF] dark:bg-[#1C1E22] text-[#0066CC] dark:text-[#4DA8FF] shadow-sm'
-                  : 'text-[#4B5563] dark:text-[#9CA3AF]'
+                  : 'text-[#4B5563] dark:text-[#9CA3AF] hover:text-[#111827] dark:hover:text-[#F3F4F6]'
               }`}
             >
               <ListMusic size={16} />
-              <span>Cola ({queue.length})</span>
+              <span>Cola</span>
+              <span className="font-mono text-xs font-bold tabular-nums text-[#0066CC] dark:text-[#4DA8FF]">
+                ({queue.length})
+              </span>
             </button>
           </nav>
+
+          {/* Right Zone: Twin Action Buttons (Desktop) / Compact (Mobile) */}
+          <div className="flex items-center gap-1.5 md:gap-2 shrink-0">
+            <button
+              onClick={() => setIsSettingsOpen(true)}
+              aria-label="Abrir ajustes y copias OPML"
+              title="Ajustes, RSS manual y copias OPML"
+              className="h-10 md:h-11 px-3 md:px-4 rounded-xl bg-[#F2F4F7] dark:bg-[#111318] border border-[#D1D5DB] dark:border-[#242832] hover:border-[#0066CC] dark:hover:border-[#4DA8FF] text-xs md:text-sm font-semibold text-[#111827] dark:text-white flex items-center gap-1.5 active:scale-95 transition whitespace-nowrap shrink-0"
+            >
+              <SlidersHorizontal size={16} className="text-[#0066CC] dark:text-[#4DA8FF]" />
+              <span className="hidden sm:inline">OPML</span>
+            </button>
+
+            <button
+              onClick={handleCycleTheme}
+              title={`Tema actual: ${themeBadge.label}. Pulsa para cambiar Auto / Día / Noche`}
+              className="h-10 md:h-11 px-3 md:px-4 rounded-xl bg-[#F2F4F7] dark:bg-[#111318] border border-[#D1D5DB] dark:border-[#242832] hover:border-[#0066CC] dark:hover:border-[#4DA8FF] text-xs md:text-sm font-semibold text-[#111827] dark:text-white flex items-center gap-1.5 active:scale-95 transition whitespace-nowrap shrink-0"
+            >
+              <ThemeIcon size={16} className="text-[#0066CC] dark:text-[#4DA8FF]" />
+              <span className="hidden sm:inline">{themeBadge.label}</span>
+            </button>
+          </div>
         </div>
       </header>
 
       {/* ZONE 2: CENTRAL SCROLLABLE BODY WITH SAFE PADDING FOR STICKY PLAYER */}
       <main
-        className={`flex-1 max-w-[1440px] w-full mx-auto px-4 md:px-6 pt-5 md:pt-7 ${
-          currentEpisode ? 'pb-36 md:pb-40' : 'pb-16'
+        className={`flex-1 max-w-[1440px] w-full mx-auto px-3 md:px-6 pt-4 md:pt-7 ${
+          currentEpisode ? 'pb-36 md:pb-40' : 'pb-28 md:pb-16'
         }`}
       >
         {/* TAB 1: NOVEDADES (Continuar escuchando + Bandeja unificada) */}
         {activeTab === 'novedades' && (
-          <div className="space-y-8">
+          <div className="space-y-6 md:space-y-8">
             {/* Pinned Block: Continuar escuchando (Section 6.A) */}
             {continueListeningEpisodes.length > 0 && (
-              <section aria-label="Continuar escuchando" className="space-y-3.5">
+              <section aria-label="Continuar escuchando" className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-lg md:text-xl font-extrabold tracking-tight text-[#111827] dark:text-[#F3F4F6] flex items-center gap-2">
-                    <Headphones size={20} className="text-[#0066CC] dark:text-[#4DA8FF]" />
+                  <h2 className="text-base md:text-xl font-extrabold tracking-tight text-[#111827] dark:text-[#F3F4F6] flex items-center gap-2">
+                    <Headphones size={18} className="text-[#0066CC] dark:text-[#4DA8FF]" />
                     <span>Continuar escuchando</span>
                   </h2>
                   <span className="text-xs font-mono tabular-nums text-[#4B5563] dark:text-[#9CA3AF]">
@@ -1067,18 +1009,18 @@ export default function App() {
                     return (
                       <div
                         key={ep.id}
-                        className={`rounded-2xl p-4 bg-[#FFFFFF] dark:bg-[#1C1E22] border flex flex-col justify-between gap-3.5 transition ${
+                        className={`rounded-2xl p-3.5 md:p-4 bg-[#FFFFFF] dark:bg-[#1C1E22] border flex flex-col justify-between gap-3 transition ${
                           isActive
                             ? 'border-[#0066CC] dark:border-[#4DA8FF]'
                             : 'border-[#D1D5DB] dark:border-[#2A2D34]'
                         }`}
                       >
-                        <div className="flex items-center gap-3.5">
+                        <div className="flex items-center gap-3">
                           <PodcastArtwork
                             src={ep.artwork}
                             alt={ep.title}
-                            className="w-16 h-16 rounded-2xl border border-[#D1D5DB] dark:border-[#2A2D34]"
-                            iconSize={24}
+                            className="w-14 h-14 md:w-16 md:h-16 rounded-xl md:rounded-2xl border border-[#D1D5DB] dark:border-[#2A2D34]"
+                            iconSize={22}
                           />
                           <div className="min-w-0 flex-1">
                             <p className="text-xs font-semibold text-[#0066CC] dark:text-[#4DA8FF] truncate">
@@ -1090,8 +1032,8 @@ export default function App() {
                           </div>
                         </div>
 
-                        <div className="space-y-2">
-                          <div className="w-full h-2 rounded-full bg-[#F2F4F7] dark:bg-[#121316] overflow-hidden">
+                        <div className="space-y-1.5">
+                          <div className="w-full h-1.5 rounded-full bg-[#F2F4F7] dark:bg-[#121316] overflow-hidden">
                             <div
                               className="h-full bg-[#0066CC] dark:bg-[#4DA8FF] rounded-full transition-all"
                               style={{ width: `${pct}%` }}
@@ -1106,22 +1048,22 @@ export default function App() {
                             <div className="flex items-center gap-2">
                               <button
                                 onClick={() => setNotesModalEpisode(ep)}
-                                className="min-h-[44px] px-3 rounded-xl bg-[#F2F4F7] dark:bg-[#121316] border border-[#D1D5DB] dark:border-[#2A2D34] text-xs font-semibold text-[#4B5563] dark:text-[#9CA3AF] hover:text-[#111827] dark:hover:text-[#F3F4F6]"
+                                className="min-h-[36px] px-2.5 rounded-xl bg-[#F2F4F7] dark:bg-[#121316] border border-[#D1D5DB] dark:border-[#2A2D34] text-xs font-semibold text-[#4B5563] dark:text-[#9CA3AF] hover:text-[#111827] dark:hover:text-[#F3F4F6]"
                               >
                                 Notas
                               </button>
                               <button
                                 onClick={() => handlePlayToggleEpisode(ep)}
-                                className="min-h-[44px] px-4 rounded-xl bg-[#0066CC] dark:bg-[#4DA8FF] text-white dark:text-[#121316] text-xs font-bold flex items-center gap-1.5 shadow-sm"
+                                className="min-h-[36px] px-3.5 rounded-xl bg-[#0066CC] dark:bg-[#4DA8FF] text-white dark:text-[#121316] text-xs font-bold flex items-center gap-1 shadow-sm"
                               >
                                 {isActive && isPlaying ? (
                                   <>
-                                    <Pause size={15} className="fill-current" />
+                                    <Pause size={14} className="fill-current" />
                                     <span>Pausar</span>
                                   </>
                                 ) : (
                                   <>
-                                    <Play size={15} className="fill-current" />
+                                    <Play size={14} className="fill-current" />
                                     <span>Reanudar</span>
                                   </>
                                 )}
@@ -1137,20 +1079,20 @@ export default function App() {
             )}
 
             {/* Unified Chronological Inbox Header & Controls */}
-            <section aria-label="Bandeja de últimos episodios" className="space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#D1D5DB] dark:border-[#2A2D34]">
-                <div>
-                  <h1 className="text-xl md:text-2xl font-extrabold tracking-tight text-[#111827] dark:text-[#F3F4F6]">
+            <section aria-label="Bandeja de últimos episodios" className="space-y-3.5">
+              <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#D1D5DB] dark:border-[#2A2D34]">
+                <div className="min-w-0">
+                  <h1 className="text-lg md:text-2xl font-extrabold tracking-tight text-[#111827] dark:text-[#F3F4F6] truncate">
                     Bandeja de Novedades
                   </h1>
-                  <p className="text-xs text-[#4B5563] dark:text-[#9CA3AF] mt-0.5">
+                  <p className="text-[11px] md:text-xs text-[#4B5563] dark:text-[#9CA3AF] mt-0.5 hidden md:block">
                     {episodesCache.lastFetchedAt > 0
                       ? `Sincronizado · Auto-refresco cada 20 min`
                       : 'Sincronizando feeds RSS...'}
                   </p>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2.5">
+                <div className="flex items-center gap-1.5 shrink-0">
                   {/* Quick Filter Toggle: Solo sin escuchar */}
                   <button
                     onClick={() =>
@@ -1159,14 +1101,14 @@ export default function App() {
                         hideCompleted: !prev.hideCompleted,
                       }))
                     }
-                    className={`min-h-[48px] px-4 rounded-2xl border text-xs md:text-sm font-semibold flex items-center gap-2 transition whitespace-nowrap shrink-0 ${
+                    className={`h-9 px-3 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition whitespace-nowrap shrink-0 ${
                       settings.hideCompleted
                         ? 'bg-[#0066CC]/15 dark:bg-[#4DA8FF]/20 border-[#0066CC] dark:border-[#4DA8FF] text-[#0066CC] dark:text-[#4DA8FF]'
                         : 'bg-[#FFFFFF] dark:bg-[#1C1E22] border-[#D1D5DB] dark:border-[#2A2D34] text-[#4B5563] dark:text-[#9CA3AF]'
                     }`}
                   >
                     <span
-                      className={`w-2.5 h-2.5 rounded-full ${
+                      className={`w-2 h-2 rounded-full ${
                         settings.hideCompleted
                           ? 'bg-[#0066CC] dark:bg-[#4DA8FF]'
                           : 'bg-[#9CA3AF]'
@@ -1179,15 +1121,17 @@ export default function App() {
                   <button
                     onClick={() => refreshAllFeeds(subscriptions)}
                     disabled={isRefreshingFeeds || subscriptions.length === 0}
-                    className="min-h-[48px] px-4 rounded-2xl bg-[#FFFFFF] dark:bg-[#1C1E22] border border-[#D1D5DB] dark:border-[#2A2D34] hover:border-[#0066CC] dark:hover:border-[#4DA8FF] text-xs md:text-sm font-semibold text-[#111827] dark:text-[#F3F4F6] flex items-center gap-2 disabled:opacity-50 transition whitespace-nowrap shrink-0"
+                    className="h-9 px-3 rounded-xl bg-[#FFFFFF] dark:bg-[#1C1E22] border border-[#D1D5DB] dark:border-[#2A2D34] hover:border-[#0066CC] dark:hover:border-[#4DA8FF] text-xs font-semibold text-[#111827] dark:text-[#F3F4F6] flex items-center gap-1.5 disabled:opacity-50 transition whitespace-nowrap shrink-0"
                   >
                     <RefreshCw
-                      size={16}
+                      size={14}
                       className={`text-[#0066CC] dark:text-[#4DA8FF] ${
                         isRefreshingFeeds ? 'animate-spin' : ''
                       }`}
                     />
-                    <span>{isRefreshingFeeds ? 'Actualizando...' : 'Actualizar'}</span>
+                    <span className="hidden sm:inline">
+                      {isRefreshingFeeds ? 'Actualizando...' : 'Actualizar'}
+                    </span>
                   </button>
                 </div>
               </div>
@@ -1992,6 +1936,79 @@ export default function App() {
         onRestoreRecommended={handleRestoreRecommended}
         onAddManualRss={handleAddManualRss}
       />
+
+      {/* NATIVE MOBILE BOTTOM TAB BAR (< md) */}
+      <nav
+        aria-label="Navegación inferior móvil"
+        className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#FFFFFF]/95 dark:bg-[#0D0F14]/95 backdrop-blur-md border-t border-[#D1D5DB] dark:border-[#1E222B] grid grid-cols-4 items-center h-16 pb-[env(safe-area-inset-bottom)] px-2"
+      >
+        <button
+          onClick={() => {
+            setActiveTab('novedades');
+            setSelectedPodcastId(null);
+          }}
+          className={`flex flex-col items-center justify-center py-1 rounded-xl transition ${
+            activeTab === 'novedades'
+              ? 'text-[#0066CC] dark:text-[#4DA8FF] font-bold'
+              : 'text-[#4B5563] dark:text-[#8E95A2] font-medium'
+          }`}
+        >
+          <Compass size={20} />
+          <span className="text-[11px] mt-1 tracking-tight">Novedades</span>
+        </button>
+
+        <button
+          onClick={() => {
+            setActiveTab('podcasts');
+            setSelectedPodcastId(null);
+          }}
+          className={`flex flex-col items-center justify-center py-1 rounded-xl transition ${
+            activeTab === 'podcasts'
+              ? 'text-[#0066CC] dark:text-[#4DA8FF] font-bold'
+              : 'text-[#4B5563] dark:text-[#8E95A2] font-medium'
+          }`}
+        >
+          <Library size={20} />
+          <span className="text-[11px] mt-1 tracking-tight">Podcasts</span>
+        </button>
+
+        <button
+          onClick={() => {
+            setActiveTab('buscar');
+            setSelectedPodcastId(null);
+          }}
+          className={`flex flex-col items-center justify-center py-1 rounded-xl transition ${
+            activeTab === 'buscar'
+              ? 'text-[#0066CC] dark:text-[#4DA8FF] font-bold'
+              : 'text-[#4B5563] dark:text-[#8E95A2] font-medium'
+          }`}
+        >
+          <Search size={20} />
+          <span className="text-[11px] mt-1 tracking-tight">Buscar</span>
+        </button>
+
+        <button
+          onClick={() => {
+            setActiveTab('cola');
+            setSelectedPodcastId(null);
+          }}
+          className={`relative flex flex-col items-center justify-center py-1 rounded-xl transition ${
+            activeTab === 'cola'
+              ? 'text-[#0066CC] dark:text-[#4DA8FF] font-bold'
+              : 'text-[#4B5563] dark:text-[#8E95A2] font-medium'
+          }`}
+        >
+          <div className="relative">
+            <ListMusic size={20} />
+            {queue.length > 0 && (
+              <span className="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-[#0066CC] dark:bg-[#4DA8FF] text-white dark:text-[#121316] text-[10px] font-mono font-bold flex items-center justify-center">
+                {queue.length}
+              </span>
+            )}
+          </div>
+          <span className="text-[11px] mt-1 tracking-tight">Cola</span>
+        </button>
+      </nav>
     </div>
   );
 }

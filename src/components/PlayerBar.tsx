@@ -319,7 +319,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = ({
       )}
 
       {/* STICKY BOTTOM PLAYER BAR */}
-      <footer className="fixed bottom-0 left-0 right-0 z-40 bg-[#FFFFFF]/95 dark:bg-[#1C1E22]/95 backdrop-blur-md border-t border-[#D1D5DB] dark:border-[#2A2D34] shadow-2xl pb-safe">
+      <footer className="fixed bottom-16 md:bottom-0 left-0 right-0 z-40 bg-[#FFFFFF]/95 dark:bg-[#1C1E22]/95 backdrop-blur-md border-t border-[#D1D5DB] dark:border-[#2A2D34] shadow-2xl pb-safe">
         {/* Top thin progress indicator for mobile & car quick glance */}
         <div className="w-full h-1 bg-[#D1D5DB] dark:bg-[#2A2D34] overflow-hidden">
           <div
